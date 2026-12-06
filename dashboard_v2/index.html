@@ -181,4 +181,156 @@ form.addEventListener('submit', async event => {
 form.addEventListener('change', () => { submit.disabled = !pitcher.value; });
 loadRoster();
 </script>
+<script>
+(() => {
+  // Find the Pitcher dropdown by its label
+  const label = [...document.querySelectorAll("label")]
+    .find(l => l.textContent.trim().startsWith("Pitcher"));
+  const select = label &&
+    (label.querySelector("select") ||
+     document.getElementById(label.htmlFor) ||
+     label.parentElement.querySelector("select"));
+  if (!select) return;
+
+  // Styles for the dropdown list
+  const css = document.createElement("style");
+  css.textContent = `
+    .pick{position:relative}
+    .pick-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);
+      margin:0;padding:4px 0;list-style:none;max-height:300px;overflow-y:auto;
+      background:var(--paper,#fff);border:1px solid var(--line,#dce4ed);
+      border-radius:7px;box-shadow:0 8px 24px rgba(20,38,60,.15);font-weight:650}
+    .pick-list li{padding:8px 12px;cursor:pointer}
+    .pick-list li.active{background:#eef2f7}
+    .pick-list li.none{color:var(--muted,#536477)}
+    .pick-list li.empty{color:var(--muted,#536477);font-weight:400;cursor:default}
+  `;
+  document.head.append(css);
+
+  // Build the search field + list, hide the original dropdown
+  const box = document.createElement("div");
+  box.className = "pick";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Search pitchers…";
+  input.autocomplete = "off";
+  const list = document.createElement("ul");
+  list.className = "pick-list";
+  list.hidden = true;
+  box.append(input, list);
+  select.before(box);
+  select.style.display = "none";
+
+  // Ignore accents and case; show "Alvarado, José" as "José Alvarado"
+  const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const pretty = t => t.includes(",") ? t.split(",").map(s => s.trim()).reverse().join(" ") : t;
+
+  let shown = [], active = -1;
+
+  const pitchers = () => [...select.options]
+    .filter(o => o.value)
+    .map(o => ({ value: o.value, name: pretty(o.text) }));
+
+  const selectedName = () => {
+    const o = select.selectedOptions[0];
+    return o && o.value ? pretty(o.text) : "";
+  };
+
+  function render(query) {
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    shown = pitchers().filter(p => words.every(w => fold(p.name).includes(w)));
+    // Names that start with what you typed go first
+    if (words.length) {
+      const starts = p => fold(p.name).split(" ").some(n => n.startsWith(words[0]));
+      shown.sort((a, b) => starts(b) - starts(a));
+    } else {
+      // "None" at the top when nothing is typed
+      shown.unshift({ value: "", name: "None" });
+    }
+    if (shown.length) {
+      list.replaceChildren(...shown.map((p, i) => {
+        const li = document.createElement("li");
+        li.textContent = p.name;
+        li.dataset.i = i;
+        if (!p.value) li.className = "none";
+        return li;
+      }));
+    } else {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "No pitchers found";
+      list.replaceChildren(li);
+    }
+    active = shown.length ? 0 : -1;
+    highlight();
+    list.hidden = false;
+  }
+
+  function highlight() {
+    [...list.children].forEach((li, i) => li.classList.toggle("active", i === active));
+    if (active >= 0) list.children[active].scrollIntoView({ block: "nearest" });
+  }
+
+  function choose(i) {
+    const p = shown[i];
+    if (!p) return;
+    select.value = p.value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    input.value = p.value ? p.name : "";
+    close();
+  }
+
+  function close() {
+    list.hidden = true;
+    active = -1;
+  }
+
+  // Open the full list on click/focus; filter as you type
+  input.addEventListener("focus", () => { input.select(); render(""); });
+  input.addEventListener("input", () => render(input.value));
+
+  // Keyboard: arrows to move, Enter to pick, Esc to close
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (list.hidden) return render(input.value);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      active = Math.max(0, Math.min(shown.length - 1, active + step));
+      highlight();
+    } else if (e.key === "Enter" && !list.hidden && active >= 0) {
+      e.preventDefault();
+      choose(active);
+    } else if (e.key === "Escape") {
+      close();
+      input.value = selectedName();
+    }
+  });
+
+  // Clicking outside closes the list and shows the current pitcher
+  input.addEventListener("blur", () => { close(); input.value = selectedName(); });
+
+  // Click a name to pick it (mousedown keeps focus so the click registers)
+  list.addEventListener("mousedown", e => {
+    e.preventDefault();
+    const li = e.target.closest("li[data-i]");
+    if (li) choose(Number(li.dataset.i));
+  });
+
+  // Keep the field in sync once the roster loads or the dropdown changes
+  let started = false;
+  const sync = () => {
+    input.disabled = select.disabled;
+    // Start with no pitcher selected once the roster has loaded
+    if (!started && pitchers().length) {
+      started = true;
+      select.value = "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (document.activeElement !== input) input.value = selectedName();
+  };
+  new MutationObserver(sync).observe(select, { childList: true, attributes: true });
+  select.addEventListener("change", sync);
+  sync();
+})();
+</script>
 </html>
