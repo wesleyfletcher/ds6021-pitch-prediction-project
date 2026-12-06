@@ -44,6 +44,8 @@ The model combines the three bases into one runner flag and treats inning seven 
 
 The rubric requires a public URL. In a Python web service such as Render, use this directory as the service root, choose Python 3.12, set the build command to `pip install -r requirements.txt`, and set the start command to `uvicorn app:app --host 0.0.0.0 --port $PORT`. Open the service URL and submit a prediction before adding the link to the project repository.
 
+**Live dashboard:** https://ds6021-pitch-prediction-project.onrender.com
+
 ## Generative AI disclosure
 
 ChatGPT generated `app.py`, `index.html`, `requirements.txt`, `build_pitcher_profiles.py`, and this README. It used the supplied notebook text and fitted pipeline to map form inputs to the original features and pitch labels, then used the approved preview and Tabler's dashboard layout as design references. It did not retrain the model or change its probabilities.
