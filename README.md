@@ -3,4 +3,4 @@ DS6021 Final Project - Predicting next pitch from MLB data - Wesley Fletcher, He
 
 Raw dataset: downloaded from [MLB Baseball Savant](https://baseballsavant.mlb.com/statcast_search?hfGT=R%7C&hfSea=2026%7C&player_type=pitcher&group_by=name&min_pitches=1000&sort_col=pitches&sort_order=desc#results) using `pybaseball` : All pitches from 2026 for any pitcher with at least 1000 pitches thrown.
 
-Dashboard: `cd dashboard` then run development version using `flask run --debug` in command line
+Dashboard: https://ds6021-pitch-prediction-project.onrender.com/
