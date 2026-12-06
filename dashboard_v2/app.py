@@ -66,7 +66,7 @@ class Situation(BaseModel):
     balls: int = Field(ge=0, le=3)
     strikes: int = Field(ge=0, le=2)
     outs: int = Field(ge=0, le=2)
-    inning: int = Field(ge=1)
+    late_inning: int = bool
     runners_on: bool
     pitch_number: int = Field(ge=1)
     run_diff: int
@@ -114,7 +114,7 @@ def predict(situation: Situation):
     features = {
         "pitcher": pitcher, "balls": situation.balls, "strikes": situation.strikes,
         "outs": situation.outs, "runners_on": situation.runners_on,
-        "late_inning": situation.inning >= 7,
+        "late_inning": situation.late_inning,
         "same_side": pitcher_side == situation.batter_side,
         "pitch_number": situation.pitch_number, "run_diff": situation.run_diff,
         "n_thruorder_pitcher": situation.n_thruorder_pitcher,

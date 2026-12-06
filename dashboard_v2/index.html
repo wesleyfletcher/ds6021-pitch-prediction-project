@@ -51,16 +51,12 @@ button:disabled{cursor:wait;opacity:.6}
 <p>Set the matchup and count.</p>
 <form class="fields" id="scenario">
 <label class="wide">Pitcher<select id="pitcher" required><option value="">Loading pitcher roster…</option></select></label>
-<label>Inning<input id="inning" type="number" min="1" step="1" value="1" required></label>
+<label>Late inning (7th+)<select id="late"><option value="false">No</option><option value="true">Yes</option></select></label>
 <label>Outs<select id="outs"><option>0</option><option>1</option><option>2</option></select></label>
 <label class="wide">Hitter side<select id="side"><option value="R">Right</option><option value="L">Left</option></select></label>
 <label>Balls<select id="balls"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
 <label>Strikes<select id="strikes"><option>0</option><option>1</option><option>2</option></select></label>
-<fieldset class="wide"><legend>Runners on base</legend><div class="bases">
-<label><input type="checkbox" value="First">First</label>
-<label><input type="checkbox" value="Second">Second</label>
-<label><input type="checkbox" value="Third">Third</label>
-</div></fieldset>
+<label class="wide">Runners on base<select id="runners"><option value="false">No</option><option value="true">Yes</option></select></label>
 <label>Pitch of plate appearance<input id="pitch-number" type="number" min="1" step="1" value="1" required></label>
 <label>Times through order<input id="times-through" type="number" min="1" step="1" value="1" required></label>
 <label>Run differential<input id="run-diff" type="number" step="1" value="0" aria-describedby="run-help" required></label>
@@ -169,8 +165,8 @@ form.addEventListener('submit', async event => {
   const state = {
     pitcher: pitcher.value, batter_side: byId('side').value,
     balls: Number(byId('balls').value), strikes: Number(byId('strikes').value),
-    outs: Number(byId('outs').value), inning: byId('inning').valueAsNumber,
-    runners_on: Boolean(form.querySelector('.bases input:checked')),
+    outs: Number(byId('outs').value), late_inning: byId('late').value === 'true',
+    runners_on: byId('runners').value === 'true',
     pitch_number: byId('pitch-number').valueAsNumber, run_diff: byId('run-diff').valueAsNumber,
     n_thruorder_pitcher: byId('times-through').valueAsNumber, prev_pitch: previous.value || null
   };
@@ -185,9 +181,9 @@ form.addEventListener('submit', async event => {
     if (submittedRevision !== revision) return;
     renderPredictions(data);
     const side = state.batter_side === 'L' ? 'left' : 'right';
-    summary.textContent = state.pitcher + ' · Inning ' + state.inning + ' · ' + state.outs +
-      (state.outs === 1 ? ' out' : ' outs') + ' · ' + state.balls + '–' + state.strikes +
-      ' count · ' + side + '-handed hitter';
+    summary.textContent = state.pitcher + ' · ' + (state.late_inning ? 'Late inning' : 'Before 7th') +
+      ' · ' + state.outs + (state.outs === 1 ? ' out' : ' outs') + ' · ' + state.balls + '–' + state.strikes +
+      ' count · ' + side + '-handed hitter · ' + (state.runners_on ? 'runners on' : 'bases empty');
   } catch (error) {
     if (submittedRevision === revision) showStatus(error.message, true);
   } finally {
