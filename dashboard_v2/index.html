@@ -96,6 +96,20 @@ function showStatus(message, error = false) {
   summary.textContent = '';
 }
 
+let arsenals = {};
+let previousNames = {};
+
+// Show only the selected pitcher's pitches in "Previous pitch"
+function updatePrevious() {
+  const current = previous.value;
+  const codes = (arsenals[pitcher.value] || [])
+    .filter(code => code in previousNames)
+    .sort((a, b) => previousNames[a].localeCompare(previousNames[b]));
+  previous.replaceChildren(new Option('None / unknown', ''));
+  for (const code of codes) previous.add(new Option(previousNames[code], code));
+  previous.value = codes.includes(current) ? current : '';
+}
+
 async function loadRoster() {
   try {
     const response = await fetch('/roster');
@@ -105,7 +119,9 @@ async function loadRoster() {
     pitcher.replaceChildren(new Option(available.length ? 'Select a pitcher' : 'Pitcher data unavailable', ''));
     pitcher.disabled = available.length === 0;
     for (const {id} of available) pitcher.add(new Option(id, id));
-    for (const [code, name] of Object.entries(data.previous)) previous.add(new Option(name, code));
+    arsenals = Object.fromEntries(available.map(p => [p.id, p.arsenal || []]));
+    previousNames = data.previous;
+    updatePrevious();
     if (!available.length) showStatus('Pitcher profiles are unavailable. Add the training data to enable predictions.', true);
   } catch (error) {
     showStatus(error.message, true);
@@ -179,6 +195,7 @@ form.addEventListener('submit', async event => {
   }
 });
 form.addEventListener('change', () => { submit.disabled = !pitcher.value; });
+pitcher.addEventListener('change', updatePrevious);
 loadRoster();
 </script>
 <script>

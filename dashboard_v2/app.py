@@ -88,7 +88,8 @@ def pitcher_arsenal(pitcher):
 def roster():
     return {
         "pitchers": [
-            {"id": pitcher, "available": pitcher in pitcher_sides and bool(pitcher_arsenal(pitcher))}
+            {"id": pitcher, "available": pitcher in pitcher_sides and bool(pitcher_arsenal(pitcher)),
+             "arsenal": sorted(pitcher_arsenal(pitcher))}
             for pitcher in sorted(pitchers)
         ],
         "previous": {code: pitch_names.get(code, code) for code in sorted(previous_pitches)},
@@ -129,4 +130,5 @@ def predict(situation: Situation):
              "group": pitch_groups.get(code, "Other"), "probability": probability,
              "baseline": baseline.get(code, 0) if baseline is not None else None}
             for code, probability in zip(model.classes_, proba, strict=True)]
+    rows = [row for row in rows if row["code"] in arsenal]
     return sorted(rows, key=lambda row: row["probability"], reverse=True)
