@@ -1,0 +1,21 @@
+{
+  "rows_raw": 490925,
+  "pitchers_raw": 266,
+  "rows_kept": 479873,
+  "pitchers": 266,
+  "pitch_types": 11,
+  "model_features": 22,
+  "k": 3,
+  "silhouette": 0.194,
+  "pca_var_2pc": 56.5,
+  "logloss_model": 1.325,
+  "logloss_baseline": 1.4083,
+  "acc_model": 0.4122,
+  "acc_top2": 0.6866,
+  "acc_top3": 0.8562,
+  "acc_pitcher_top": 0.3846,
+  "acc_always_FF": 0.3089,
+  "group_acc_model": 0.5522,
+  "group_acc_always_fastball": 0.5556,
+  "logloss_improvement_pct": 5.9153
+}
